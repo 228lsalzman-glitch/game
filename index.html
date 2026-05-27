@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cybersecurity Defender Game</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #0d1117;
+        color: #00ff9d;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+
+    h1 {
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    #gameArea {
+        position: relative;
+        width: 100vw;
+        height: 90vh;
+        border-top: 2px solid #00ff9d;
+        overflow: hidden;
+    }
+
+    .threat {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        background: crimson;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 0 15px crimson;
+    }
+
+    #scoreboard {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 20px;
+    }
+
+    #gameOver {
+        position: absolute;
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        display: none;
+    }
+
+    button {
+        background: #00ff9d;
+        border: none;
+        padding: 10px 20px;
+        font-size: 18px;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+
+    button:hover {
+        background: #00cc7a;
+    }
+</style>
+</head>
+<body>
+
+<h1>🛡 Cybersecurity Defender</h1>
+
+<div id="gameArea">
+    <div id="scoreboard">
+        Score: <span id="score">0</span><br>
+        Lives: <span id="lives">5</span>
+    </div>
+
+    <div id="gameOver">
+        <h2>GAME OVER</h2>
+        <p>Your network was breached!</p>
+        <button onclick="restartGame()">Restart</button>
+    </div>
+</div>
+
+<script>
+    const gameArea = document.getElementById("gameArea");
+    const scoreEl = document.getElementById("score");
+    const livesEl = document.getElementById("lives");
+    const gameOverScreen = document.getElementById("gameOver");
+
+    let score = 0;
+    let lives = 5;
+    let gameRunning = true;
+
+    const threatTypes = [
+        "Virus",
+        "Phish",
+        "Hack",
+        "Malware",
+        "Spyware"
+    ];
+
+    function createThreat() {
+        if (!gameRunning) return;
+
+        const threat = document.createElement("div");
+        threat.classList.add("threat");
+
+        const type =
+            threatTypes[Math.floor(Math.random() * threatTypes.length)];
+
+        threat.innerText = type;
+
+        const startX = Math.random() * (window.innerWidth - 80);
+
+        threat.style.left = `${startX}px`;
+        threat.style.top = `-60px`;
+
+        gameArea.appendChild(threat);
+
+        let posY = -60;
+
+        const speed = 2 + Math.random() * 3;
+
+        const moveThreat = setInterval(() => {
+            if (!gameRunning) {
+                clearInterval(moveThreat);
+                return;
+            }
+
+            posY += speed;
+            threat.style.top = `${posY}px`;
+
+            if (posY > window.innerHeight) {
+                clearInterval(moveThreat);
+                threat.remove();
+
+                lives--;
+                livesEl.innerText = lives;
+
+                if (lives <= 0) {
+                    endGame();
+                }
+            }
+        }, 20);
+
+        threat.addEventListener("click", () => {
+            clearInterval(moveThreat);
+
+            threat.style.background = "#00ff9d";
+            threat.style.boxShadow = "0 0 20px #00ff9d";
+            threat.innerText = "BLOCKED";
+
+            score++;
+            scoreEl.innerText = score;
+
+            setTimeout(() => {
+                threat.remove();
+            }, 200);
+        });
+    }
+
+    function endGame() {
+        gameRunning = false;
+        gameOverScreen.style.display = "block";
+    }
+
+    function restartGame() {
+        score = 0;
+        lives = 5;
+        gameRunning = true;
+
+        scoreEl.innerText = score;
+        livesEl.innerText = lives;
+
+        gameOverScreen.style.display = "none";
+
+        document.querySelectorAll(".threat").forEach(t => t.remove());
+    }
+
+    setInterval(() => {
+        if (gameRunning) {
+            createThreat();
+        }
+    }, 1000);
+</script>
+
+</body>
+</html>
